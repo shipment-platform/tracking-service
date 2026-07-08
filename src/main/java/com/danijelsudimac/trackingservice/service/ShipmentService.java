@@ -83,8 +83,8 @@ public class ShipmentService {
 
         if (shipment.getOrderId() != null) {
             if(!shipment.getOrderId().equals(event.getOrderId())) {
-                log.warn(ORDER_ID_MISMATCH_MESSAGE, event.getExternalId(), shipment.getTrackingNumber(),
-                        event.getTrackingNumber());
+                log.warn(ORDER_ID_MISMATCH_MESSAGE, event.getExternalId(), shipment.getOrderId(),
+                        event.getOrderId());
             }
         } else {
             shipment.setOrderId(event.getOrderId());

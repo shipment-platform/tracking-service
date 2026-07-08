@@ -28,9 +28,14 @@ public class SqsEventConsumer {
     @SqsListener("${aws.sqs.shipments-queue-name:shipments.fifo}")
     public void consume(Message<String> message) {
         String eventType = (String) message.getHeaders().get(MESSAGE_TYPE_HEADER);
+
+        if (eventType == null) {
+            log.error("No event type header");
+            return;
+        }
         try {
             switch (EventType.valueOf(eventType)) {
-                case EventType.CREATE_SHIPMENT -> {
+                case CREATE_SHIPMENT -> {
                     ShipmentCreatedEvent.Builder builder = ShipmentCreatedEvent.newBuilder();
                     JsonFormat.parser().merge(message.getPayload(), builder);
                     shipmentService.process(builder.build());
@@ -40,7 +45,7 @@ public class SqsEventConsumer {
                     JsonFormat.parser().merge(message.getPayload(), builder);
                     shipmentService.process(builder.build());
                 }
-                case EventType.DELETE_SHIPMENT -> {
+                case DELETE_SHIPMENT -> {
                     ShipmentDeletedEvent.Builder builder = ShipmentDeletedEvent.newBuilder();
                     JsonFormat.parser().merge(message.getPayload(), builder);
                     shipmentService.process(builder.build());
@@ -52,7 +57,7 @@ public class SqsEventConsumer {
         }
     }
 
-    public static enum EventType {
+    public enum EventType {
         CREATE_SHIPMENT, UPDATE_SHIPMENT, DELETE_SHIPMENT
     }
 }
